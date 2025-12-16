@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encuesta de Satisfacción - Servicio de Urgencias</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2196F3 0%, #00BCD4 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 18px;
+            opacity: 0.95;
+        }
+        
+        .form-content {
+            padding: 40px;
+        }
+        
+        .question-block {
+            margin-bottom: 35px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .question-block:last-child {
+            border-bottom: none;
+        }
+        
+        .question-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .question-number {
+            background: #2196F3;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+        
+        .rating-scale {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .rating-option {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .rating-option input[type="radio"] {
+            display: none;
+        }
+        
+        .rating-option label {
+            display: block;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .rating-option label:hover {
+            background: #e3f2fd;
+            border-color: #2196F3;
+            transform: translateY(-2px);
+        }
+        
+        .rating-option input[type="radio"]:checked + label {
+            background: #2196F3;
+            color: white;
+            border-color: #2196F3;
+            transform: scale(1.05);
+        }
+        
+        .rating-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .comment-section {
+            margin-top: 20px;
+        }
+        
+        .comment-section textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s;
+        }
+        
+        .comment-section textarea:focus {
+            outline: none;
+            border-color: #2196F3;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #2196F3 0%, #00BCD4 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 30px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .results {
+            display: none;
+            padding: 40px;
+            background: #f8f9fa;
+        }
+        
+        .results h2 {
+            color: #2196F3;
+            font-size: 28px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .result-item {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .result-item h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .result-bar {
+            background: #e0e0e0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .result-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2196F3 0%, #00BCD4 100%);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: white;
+            font-weight: bold;
+            transition: width 1s ease-out;
+        }
+        
+        .average-score {
+            background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Encuesta de Satisfacción del Paciente</h1>
+            <p>Hospital General - Servicio de Urgencias</p>
+            <p style="font-size: 14px; margin-top: 10px; opacity: 0.9;">Estudio n=250 | Sus respuestas son anónimas y nos ayudan a mejorar</p>
+        </div>
+        
+        <form id="surveyForm" class="form-content">
+            <!-- Pregunta 1: Tiempo de espera -->
+            <div class="question-block">
+                <div class="question-title">
+                    <span class="question-number">1</span>
+                    <span>⏱️ ¿Cómo calificaría el tiempo de espera hasta ser atendido?</span>
+                </div>
+                <div class="rating-scale">
+                    <div class="rating-option">
+                        <input type="radio" id="q1_1" name="tiempo_espera" value="1" required>
+                        <label for="q1_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q1_2" name="tiempo_espera" value="2">
+                        <label for="q1_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q1_3" name="tiempo_espera" value="3">
+                        <label for="q1_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q1_4" name="tiempo_espera" value="4">
+                        <label for="q1_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q1_5" name="tiempo_espera" value="5">
+                        <label for="q1_5">5</label>
+                    </div>
+                </div>
+                <div class="rating-labels">
+                    <span>Muy insatisfecho</span>
+                    <span>Muy satisfecho</span>
+                </div>
+            </div>
+
+            <!-- Pregunta 2: Atención del personal -->
+            <div class="question-block">
+                <div class="question-title">
+                    <span class="question-number">2</span>
+                    <span>👥 ¿Cómo valora la atención y el trato recibido por el personal médico y de enfermería?</span>
+                </div>
+                <div class="rating-scale">
+                    <div class="rating-option">
+                        <input type="radio" id="q2_1" name="atencion_personal" value="1" required>
+                        <label for="q2_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q2_2" name="atencion_personal" value="2">
+                        <label for="q2_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q2_3" name="atencion_personal" value="3">
+                        <label for="q2_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q2_4" name="atencion_personal" value="4">
+                        <label for="q2_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q2_5" name="atencion_personal" value="5">
+                        <label for="q2_5">5</label>
+                    </div>
+                </div>
+                <div class="rating-labels">
+                    <span>Muy insatisfecho</span>
+                    <span>Muy satisfecho</span>
+                </div>
+            </div>
+
+            <!-- Pregunta 3: Claridad de información -->
+            <div class="question-block">
+                <div class="question-title">
+                    <span class="question-number">3</span>
+                    <span>📋 ¿El personal le explicó de forma clara su diagnóstico y tratamiento?</span>
+                </div>
+                <div class="rating-scale">
+                    <div class="rating-option">
+                        <input type="radio" id="q3_1" name="claridad_info" value="1" required>
+                        <label for="q3_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q3_2" name="claridad_info" value="2">
+                        <label for="q3_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q3_3" name="claridad_info" value="3">
+                        <label for="q3_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q3_4" name="claridad_info" value="4">
+                        <label for="q3_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q3_5" name="claridad_info" value="5">
+                        <label for="q3_5">5</label>
+                    </div>
+                </div>
+                <div class="rating-labels">
+                    <span>Muy insatisfecho</span>
+                    <span>Muy satisfecho</span>
+                </div>
+            </div>
+
+            <!-- Pregunta 4: Instalaciones -->
+            <div class="question-block">
+                <div class="question-title">
+                    <span class="question-number">4</span>
+                    <span>🏥 ¿Cómo calificaría el estado de las instalaciones (limpieza, comodidad, equipamiento)?</span>
+                </div>
+                <div class="rating-scale">
+                    <div class="rating-option">
+                        <input type="radio" id="q4_1" name="instalaciones" value="1" required>
+                        <label for="q4_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q4_2" name="instalaciones" value="2">
+                        <label for="q4_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q4_3" name="instalaciones" value="3">
+                        <label for="q4_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q4_4" name="instalaciones" value="4">
+                        <label for="q4_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q4_5" name="instalaciones" value="5">
+                        <label for="q4_5">5</label>
+                    </div>
+                </div>
+                <div class="rating-labels">
+                    <span>Muy insatisfecho</span>
+                    <span>Muy satisfecho</span>
+                </div>
+            </div>
+
+            <!-- Pregunta 5: Resolución del problema -->
+            <div class="question-block">
+                <div class="question-title">
+                    <span class="question-number">5</span>
+                    <span>✅ ¿Considera que su problema de salud fue resuelto o tratado adecuadamente?</span>
+                </div>
+                <div class="rating-scale">
+                    <div class="rating-option">
+                        <input type="radio" id="q5_1" name="resolucion" value="1" required>
+                        <label for="q5_1">1</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q5_2" name="resolucion" value="2">
+                        <label for="q5_2">2</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q5_3" name="resolucion" value="3">
+                        <label for="q5_3">3</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q5_4" name="resolucion" value="4">
+                        <label for="q5_4">4</label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" id="q5_5" name="resolucion" value="5">
+                        <label for="q5_5">5</label>
+                    </div>
+                </div>
+                <div class="rating-labels">
+                    <span>Muy insatisfecho</span>
+                    <span>Muy satisfecho</span>
+                </div>
+            </div>
+
+            <!-- Comentarios adicionales -->
+            <div class="question-block">
+                <div class="question-title">
+                    <span class="question-number">💬</span>
+                    <span>Comentarios o sugerencias adicionales (opcional)</span>
+                </div>
+                <div class="comment-section">
+                    <textarea name="comentarios" placeholder="Comparta cualquier comentario que nos ayude a mejorar nuestro servicio..."></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">📨 Enviar Encuesta</button>
+        </form>
+
+        <div id="results" class="results">
+            <h2>✅ ¡Gracias por completar la encuesta!</h2>
+            <p style="text-align: center; margin-bottom: 30px; color: #666; font-size: 16px;">
+                Sus respuestas han sido registradas. Aquí está su valoración:
+            </p>
+            
+            <div id="resultsContent"></div>
+            
+            <div class="average-score" id="averageScore"></div>
+            
+            <button onclick="location.reload()" class="submit-btn" style="margin-top: 20px; background: linear-gradient(135deg, #9C27B0 0%, #673AB7 100%);">
+                🔄 Realizar otra encuesta
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('surveyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Recoger respuestas
+            const formData = new FormData(this);
+            const responses = {
+                'Tiempo de espera': parseInt(formData.get('tiempo_espera')),
+                'Atención del personal': parseInt(formData.get('atencion_personal')),
+                'Claridad de información': parseInt(formData.get('claridad_info')),
+                'Instalaciones': parseInt(formData.get('instalaciones')),
+                'Resolución del problema': parseInt(formData.get('resolucion'))
+            };
+            
+            // Calcular promedio
+            const values = Object.values(responses);
+            const average = (values.reduce((a, b) => a + b, 0) / values.length).toFixed(1);
+            
+            // Mostrar resultados
+            const resultsContent = document.getElementById('resultsContent');
+            resultsContent.innerHTML = '';
+            
+            for (const [question, score] of Object.entries(responses)) {
+                const percentage = (score / 5) * 100;
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                resultItem.innerHTML = `
+                    <h3>${question}</h3>
+                    <div class="result-bar">
+                        <div class="result-bar-fill" style="width: ${percentage}%">
+                            ${score}/5
+                        </div>
+                    </div>
+                `;
+                resultsContent.appendChild(resultItem);
+            }
+            
+            // Mostrar puntuación promedio
+            const avgPercentage = (average / 5) * 100;
+            let emoji = avgPercentage >= 80 ? '😊' : avgPercentage >= 60 ? '😐' : '😞';
+            document.getElementById('averageScore').innerHTML = `
+                ${emoji} Puntuación Promedio: <span style="font-size: 36px;">${average}/5</span>
+            `;
+            
+            // Ocultar formulario y mostrar resultados
+            document.querySelector('.form-content').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            
+            // Animar barras
+            setTimeout(() => {
+                document.querySelectorAll('.result-bar-fill').forEach(bar => {
+                    bar.style.width = bar.style.width;
+                });
+            }, 100);
+        });
+    </script>
+</body>
+</html>
